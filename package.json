@@ -1,0 +1,15 @@
+{
+    "name": "folio-human-verify-workspace",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "FOLIO-2025-ALL 登录人机验证：可复用模块 human-verify/ + 一键应用脚本 apply-to-folio.mjs",
+    "scripts": {
+        "test": "node --test \"human-verify/tests/*.test.mjs\"",
+        "test:unit": "node --test \"human-verify/tests/server.test.mjs\"",
+        "test:folio": "node --test \"human-verify/tests/folio-integration.test.mjs\"",
+        "demo": "node human-verify/demo/server.mjs",
+        "apply": "node apply-to-folio.mjs",
+        "apply:dry": "node apply-to-folio.mjs --dry-run"
+    }
+}

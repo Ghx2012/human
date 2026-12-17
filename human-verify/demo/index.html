@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人机验证1.0</title>
+<link rel="stylesheet" href="/human-verify.css">
+<style>
+    :root
+    {
+        --bg: #0b1220;
+        --card: #111a2e;
+        --card-2: #0e1628;
+        --line: rgba(148, 163, 184, 0.18);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --bad: #f87171;
+    }
+
+    *
+    {
+        box-sizing: border-box;
+    }
+
+    body
+    {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: var(--text);
+        background:
+            radial-gradient(1100px 520px at 85% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+            radial-gradient(900px 480px at -10% 110%, rgba(74, 222, 128, 0.10), transparent 60%),
+            var(--bg);
+    }
+
+    .page
+    {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 36px 20px 48px;
+    }
+
+    .hero h1
+    {
+        margin: 0 0 10px;
+        font-size: 28px;
+        letter-spacing: 0.5px;
+    }
+
+    .hero p
+    {
+        margin: 0 0 26px;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    code
+    {
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: rgba(148, 163, 184, 0.14);
+        color: #bae6fd;
+    }
+
+    .grid
+    {
+        display: grid;
+        grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    @media (max-width: 920px)
+    {
+        .grid
+        {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .card
+    {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 42%), var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls
+    {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .controls label
+    {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    select
+    {
+        width: 100%;
+        padding: 8px 10px;
+        font-size: 13px;
+        color: var(--text);
+        background: var(--card-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: none;
+    }
+
+    select:focus
+    {
+        border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .verify-mount
+    {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .actions
+    {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .btn
+    {
+        appearance: none;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        background: rgba(56, 189, 248, 0.14);
+        color: #e0f2fe;
+        font-size: 13px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:hover
+    {
+        background: rgba(56, 189, 248, 0.24);
+    }
+
+    .btn:active
+    {
+        transform: translateY(1px);
+    }
+
+    .btn:disabled
+    {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn.ghost
+    {
+        border-color: var(--line);
+        background: transparent;
+        color: var(--muted);
+    }
+
+    .btn.ghost:hover
+    {
+        background: rgba(148, 163, 184, 0.1);
+        color: var(--text);
+    }
+
+    .btn.primary
+    {
+        border-color: rgba(74, 222, 128, 0.5);
+        background: rgba(74, 222, 128, 0.16);
+        color: #dcfce7;
+    }
+
+    .btn.primary:hover
+    {
+        background: rgba(74, 222, 128, 0.26);
+    }
+
+    .submit-row
+    {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px dashed var(--line);
+    }
+
+    .submit-result
+    {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+        min-height: 20px;
+    }
+
+    .submit-result[data-kind="ok"]
+    {
+        color: var(--ok);
+    }
+
+    .submit-result[data-kind="fail"]
+    {
+        color: var(--bad);
+    }
+
+    .status-row
+    {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .badge
+    {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-family: "Cascadia Code", Consolas, monospace;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        background: rgba(148, 163, 184, 0.1);
+    }
+
+    .badge[data-state="challenge"]
+    {
+        color: var(--warn);
+        border-color: rgba(251, 191, 36, 0.45);
+        background: rgba(251, 191, 36, 0.1);
+    }
+
+    .badge[data-state="verified"]
+    {
+        color: var(--ok);
+        border-color: rgba(74, 222, 128, 0.45);
+        background: rgba(74, 222, 128, 0.1);
+    }
+
+    .badge[data-state="error"]
+    {
+        color: var(--bad);
+        border-color: rgba(248, 113, 113, 0.45);
+        background: rgba(248, 113, 113, 0.1);
+    }
+
+    .token-box
+    {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--card-2);
+        border: 1px solid var(--line);
+    }
+
+    .token-label
+    {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+
+    #token-value
+    {
+        display: block;
+        word-break: break-all;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .debug
+    {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card-2);
+        overflow: hidden;
+    }
+
+    .debug summary
+    {
+        padding: 10px 14px;
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .debug pre
+    {
+        margin: 0;
+        padding: 12px 14px;
+        max-height: 230px;
+        overflow: auto;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        color: #bae6fd;
+        border-top: 1px solid var(--line);
+    }
+
+    .log-box
+    {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card-2);
+        overflow: hidden;
+    }
+
+    .log-title
+    {
+        padding: 10px 14px;
+        font-size: 12px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .log-list
+    {
+        list-style: none;
+        margin: 0;
+        padding: 8px 14px 12px;
+        max-height: 260px;
+        overflow: auto;
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.75;
+        color: var(--muted);
+    }
+
+    .log-item.is-ok
+    {
+        color: var(--ok);
+    }
+
+    .log-item.is-warn
+    {
+        color: var(--warn);
+    }
+
+    .log-item.is-error
+    {
+        color: var(--bad);
+    }
+
+    .foot
+    {
+        margin-top: 22px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+</style>
+</head>
+<body>
+<main class="page">
+    <header class="hero">
+        <h1>人机验证1.0</h1>
+        <p>
+            三种题型：<code>click</code> 点选文字 · <code>slider</code> 滑动拼图 · <code>pow</code> 工作量证明。
+            通过后服务端发一张一次性通行证 token，交给业务接口（这里的“模拟业务提交”）核对并核销；通行证绑定动作、IP 和有效期，用一次就作废。
+        </p>
+    </header>
+    <div class="grid">
+        <section class="card">
+            <div class="controls">
+                <label>
+                    验证动作
+                    <select id="action">
+                        <option value="login">login（登录）</option>
+                        <option value="register">register（注册）</option>
+                        <option value="reset-password">reset-password（自定义）</option>
+                    </select>
+                </label>
+                <label>
+                    题型
+                    <select id="type">
+                        <option value="random">随机（三种混合）</option>
+                        <option value="click">click · 点选文字</option>
+                        <option value="slider">slider · 滑动拼图</option>
+                        <option value="pow">pow · 工作量证明</option>
+                    </select>
+                </label>
+                <label>
+                    界面语言
+                    <select id="language">
+                        <option value="zh">中文</option>
+                        <option value="en">English</option>
+                    </select>
+                </label>
+            </div>
+            <div id="verify-mount" class="verify-mount"></div>
+            <div class="actions">
+                <button id="autofill" type="button" class="btn">自动作答（演示）</button>
+                <button id="rebuild" type="button" class="btn ghost">重建组件</button>
+                <button id="reset-token" type="button" class="btn ghost">重置验证</button>
+            </div>
+            <div class="submit-row">
+                <button id="submit" type="button" class="btn primary">模拟业务提交（核销通行证）</button>
+                <div id="submit-result" class="submit-result"></div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="status-row">
+                <span>组件状态</span>
+                <span id="state-badge" class="badge" data-state="loading">loading</span>
+            </div>
+            <div class="token-box">
+                <div class="token-label">一次性通行证 token（提交时放在 verifyToken 字段）</div>
+                <code id="token-value">（尚未通过验证 / 已过期）</code>
+            </div>
+            <details class="debug" open>
+                <summary>当前题目数据（含 testAnswer，仅 demo 开启）</summary>
+                <pre id="debug-json">—</pre>
+            </details>
+            <div class="log-box">
+                <div class="log-title">事件日志</div>
+                <ul id="log-list" class="log-list"></ul>
+            </div>
+        </section>
+    </div>
+    <footer class="foot">
+        提示：启动服务时传 <code>HV_DEMO_DEBUG=0</code> 可关闭 testAnswer（此时“自动作答”按钮不可用，需手动完成验证）；
+        手动操作时注意服务端有“交卷太快算错”的保护（click 350ms / slider 250ms），这是正常设计。
+    </footer>
+</main>
+<script type="module" src="/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+import 'dotenv/config'
+import restart from 'vite-plugin-restart'
+import wasm from 'vite-plugin-wasm'
+import topLevelAwait from 'vite-plugin-top-level-await'
+import basicSsl from '@vitejs/plugin-basic-ssl'
+import { nodePolyfills } from 'vite-plugin-node-polyfills'
+
+export default {
+    root: 'sources/', // Sources files (typically where index.html is)
+    envDir: '../',  // Directory where the env file is located
+    publicDir: '../static/', // Path from "root" to static assets (files that are served as they are)
+    base: './', // Public path (what's after the domain)
+    server:
+    {
+        // https: true,
+        host: true, // Open to local network and display URL
+        open: true, // Open in browser
+        proxy:
+        {
+            // 登录 / 注册 / 进度接口转发到账户服务（account-login/server，默认 3000）
+            '/api':
+            {
+                target: process.env.VITE_ACCOUNT_URL || 'http://localhost:3000',
+                changeOrigin: true
+            },
+            // 线上 /ws 由 nginx 反代；本地开发时把同源 /ws 转给多人服务，.env 不需要再写 ws://localhost:3200
+            '/ws':
+            {
+                target: process.env.MULTIPLAYER_INTERNAL_URL || 'http://localhost:3200',
+                changeOrigin: true,
+                ws: true
+            }
+        }
+    },
+    preview:
+    {
+        // 预演生产包时同样把 /api 转给账户服务，否则登录界面永远显示离线
+        proxy:
+        {
+            '/api':
+            {
+                target: process.env.VITE_ACCOUNT_URL || 'http://localhost:3000',
+                changeOrigin: true
+            },
+            '/ws':
+            {
+                target: process.env.MULTIPLAYER_INTERNAL_URL || 'http://localhost:3200',
+                changeOrigin: true,
+                ws: true
+            }
+        }
+    },
+    build:
+    {
+        outDir: '../dist', // Output in the dist/ folder
+        emptyOutDir: true, // Empty the folder first
+        sourcemap: false, // Add sourcemap
+        // 把体积最大的依赖拆成独立 chunk：首次加载能并行下载，
+        // 之后改业务代码也不会让浏览器把 three / rapier 整包重新拉一遍。
+        rollupOptions:
+        {
+            output:
+            {
+                manualChunks(id)
+                {
+                    if(!id.includes('node_modules'))
+                        return
+
+                    if(id.includes('node_modules/three'))
+                        return 'three'
+
+                    if(id.includes('@dimforge/rapier3d'))
+                        return 'rapier'
+
+                    if(id.includes('tweakpane') || id.includes('stats-gl') || id.includes('howler') || id.includes('gsap'))
+                        return 'vendor'
+                }
+            }
+        }
+    },
+    plugins:
+    [
+        wasm(),
+        topLevelAwait(),
+        restart({ restart: [ '../static/**', ] }), // Restart server on static file change
+        nodePolyfills(),
+        // basicSsl()
+    ]
+}

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bruno's</title>
+
+    <meta name="description" content="Bruno Simon's creative portfolio">
+
+    <meta itemprop="name" content="Bruno Simon">
+    <meta itemprop="description" content="Bruno Simon's creative portfolio">
+    <meta itemprop="image" content="https://bruno-simon.com/social/share-image.png?cb=a">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bruno Simon">
+    <meta name="twitter:description" content="Bruno Simon's creative portfolio">
+    <meta name="twitter:image" content="https://bruno-simon.com/social/share-image.png?cb=a">
+
+    <meta property="og:site_name" content="Three.js Journey">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bruno-simon.com/">
+    <meta property="og:title" content="Bruno Simon">
+    <meta property="og:description" content="Bruno Simon's creative portfolio">
+    <meta property="og:image" content="https://bruno-simon.com/social/share-image.png?cb=a">
+
+    <!-- 字体已改为 static/fonts 自托管（见 style/fonts.styl），不再请求 Google Fonts -->
+    <link rel="stylesheet" href="./style/index.styl">
+
+    <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" loading="lazy" />
+    <link rel="shortcut icon" href="/favicons/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Bruno's" />
+    <link rel="manifest" href="/favicons/site.webmanifest" />
+
+    <!-- Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JMSN30BQ5J"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', '%VITE_ANALYTICS_TAG%');
+    </script>
+
+    <style>
+        /* 轻量首屏：在 JS/CSS 包下载完成前立即显示，3D 首帧后淡出 */
+        html, body { margin: 0; background: #05070d; }
+        .boot-splash { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #0d1424 0, #05070d 70%); color: #e8f4ff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .5s ease, visibility .5s ease; }
+        .boot-splash__inner { display: flex; flex-direction: column; align-items: center; gap: 18px; transform: translateY(-6vh); }
+        .boot-splash__title { font-size: clamp(48px, 10vw, 96px); font-weight: 700; letter-spacing: .35em; padding-left: .35em; color: #f4f8ff; text-shadow: 0 0 28px rgba(232, 142, 255, .45); }
+        .boot-splash__bar { width: min(240px, 52vw); height: 2px; background: rgba(232, 244, 255, .14); overflow: hidden; }
+        .boot-splash__bar span { display: block; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, #e88eff, transparent); animation: boot-slide 1.25s ease-in-out infinite; }
+        .boot-splash__note { font-size: 12px; letter-spacing: .28em; color: rgba(232, 244, 255, .55); }
+        html.is-booted .boot-splash { opacity: 0; visibility: hidden; }
+        @keyframes boot-slide { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+        @media (prefers-reduced-motion: reduce) { .boot-splash__bar span { animation: none; width: 100%; opacity: .5; } }
+    </style>
+</head>
+<body>
+
+    <div class="boot-splash" role="status" aria-live="polite">
+        <div class="boot-splash__inner">
+            <div class="boot-splash__title">FOLIO</div>
+            <div class="boot-splash__bar"><span></span></div>
+            <div class="boot-splash__note">正在载入 3D 世界</div>
+        </div>
+    </div>
+    <script>
+        setTimeout(function () {
+            var note = document.querySelector('.boot-splash__note')
+            if (note && !document.documentElement.classList.contains('is-booted'))
+                note.textContent = '网络较慢，仍在加载…'
+        }, 20000)
+    </script>
+
+    <!-- Account: 注册 / 登录（没登录之前不给操作权，背后就是游戏实景） -->
+    <div class="js-account account">
+        <div class="account-backdrop" aria-hidden="true"></div>
+
+        <div class="account-inner">
+            <div class="account-card">
+                <header class="account-brand">
+                    <span class="account-badge" aria-hidden="true">
+                        <img src="ui/lock.svg" alt="" loading="eager">
+                    </span>
+                    <div class="account-title">Bruno's</div>
+                    <div class="account-subtitle">Sign in to enter the world</div>
+                </header>
+
+                <div class="js-account-status account-status" aria-live="polite">Sign in to play online and keep your progress on every device.</div>
+
+                <div class="js-account-tabs account-tabs" role="tablist">
+                    <span class="account-tabs-indicator" aria-hidden="true"></span>
+                    <button type="button" role="tab" aria-selected="true" class="js-account-tab account-tab is-active" data-mode="login">Log in</button>
+                    <button type="button" role="tab" aria-selected="false" class="js-account-tab account-tab" data-mode="register">Register</button>
+                </div>
+
+                <form class="js-account-form account-form" action="#">
+                    <div class="account-field">
+                        <label class="account-field-label" for="account-username">Username</label>
+                        <input id="account-username" class="js-account-username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="2 to 16 characters">
+                    </div>
+
+                    <div class="account-field">
+                        <label class="account-field-label" for="account-password">Password</label>
+                        <div class="account-input-wrap">
+                            <input id="account-password" class="js-account-password" type="password" autocomplete="current-password" maxlength="128" placeholder="At least 6 characters">
+                            <button type="button" class="js-account-reveal account-reveal" aria-pressed="false" aria-label="Show password" title="Show password">
+                                <svg class="account-reveal-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 12S5.4 5.6 12 5.6 22.2 12 22.2 12 18.6 18.4 12 18.4 1.8 12 1.8 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                                <svg class="account-reveal-slash" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="js-account-confirm-field account-field is-hidden">
+                        <label class="account-field-label" for="account-confirm">Repeat password</label>
+                        <input id="account-confirm" class="js-account-confirm" type="password" autocomplete="new-password" maxlength="128" placeholder="Same password again">
+                    </div>
+
+                    <div class="js-account-error account-error is-hidden" role="alert">
+                        <img class="account-error-icon" src="ui/warning.svg" alt="" aria-hidden="true">
+                        <span class="js-account-error-text account-error-text"></span>
+                    </div>
+
+                    <button type="submit" class="js-account-submit account-submit button">
+                        <span class="account-spinner" aria-hidden="true"></span>
+                        <span class="js-account-submit-label account-submit-label">Log in</span>
+                    </button>
+                </form>
+
+                <p class="account-note">No phone number, no e-mail: the username is all there is. Write the password down.</p>
+
+                <div class="js-account-connection account-connection">
+                    <span class="account-connection-dot" aria-hidden="true"></span>
+                    <span class="js-account-connection-text account-connection-text">Checking account service…</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 头顶昵称名牌（登录后由 Account 的投影脚本挂上来） -->
+    <div class="js-nametags nametags" aria-hidden="true"></div>
+
+    <div class="js-fonts-loader fonts-loader">
+        <div class="font nunito" data-font="400 20px Nunito"> </div>
+        <div class="font amatic-sc" data-font="700 20px 'Amatic SC'"> </div>
+        <div class="font pally" data-font="500 20px Pally-Medium"> </div>
+    </div>
+    
+    <div class="game">
+
+        <canvas class="js-canvas"></canvas>
+
+        <!-- Crosshair -->
+        <div class="js-crosshair crosshair">
+            <div class="line is-vertical is-top"></div>
+            <div class="line is-vertical is-bottom"></div>
+            <div class="line is-horizontal is-left"></div>
+            <div class="line is-horizontal is-right"></div>
+        </div>
+
+        <!-- Touch buttons -->
+        <div class="js-touch-buttons touch-buttons">
+            <div class="js-overlay overlay"></div>
+            <div class="list">
+                <button data-name="interact" class="js-button interact" data-i18n="touch.interact">Interact</button>
+                <button data-name="unstuck" class="js-button unstuck" data-i18n="touch.unstuck">Unstuck</button>
+                <button data-name="previous" class="js-button previous"></button>
+                <button data-name="next" class="js-button next"></button>
+                <button data-name="open" class="js-button open"></button>
+                <button data-name="close" class="js-button close"></button>
+            </div>
+        </div>
+
+        <!-- Menu trigger -->
+        <button class="js-menu-trigger menu-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <div class="icon">
+                        <div class="line"></div>
+                        <div class="line"></div>
+                        <div class="line"></div>
+                    </div>
+                </div>
+            </div>
+        </button>
+
+        <!-- Map trigger -->
+        <button class="js-map-trigger map-trigger">
+            <div class="button-inner">
+                <div class="icon-container">
+                    <img class="map-icon" src="ui/map.svg" loading="lazy">
+                </div>
+            </div>
+        </button>
+
+        <!-- Menu -->
+        <div class="js-menu menu">
+
+            <div class="inner">
+
+                <button class="js-close close">
+                    <div class="button-inner">
+                        <div class="icon-container">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="js-navigation navigation">
+
+                    <!-- Intro -->
+                    <button class="js-navigation-item item" data-name="home">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/home.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Intro -->
+                    <button class="js-navigation-item item" data-name="options">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/gear.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Controls -->
+                    <button class="js-navigation-item item" data-name="controls">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/controls/gamepad.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Achievements -->
+                    <button class="js-navigation-item item" data-name="achievements">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/medal.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Circuit -->
+                    <button class="js-navigation-item item" data-name="circuit">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/wheel.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Whispers -->
+                    <button class="js-navigation-item item" data-name="whispers">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/whispers/whisper-fill.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+
+                    <!-- Behind the scene -->
+                    <button class="js-navigation-item item" data-name="behindTheScene">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/question.svg" loading="lazy">
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="container">
+
+                    <div class="previews js-previews">
+
+                        <!-- Intro -->
+                        <div class="js-preview preview home-preview">
+                            <img class="background" src="ui/previews/home.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Options -->
+                        <div class="js-preview preview options-preview">
+                            <img class="background" src="ui/previews/options.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="js-preview preview controls-preview">
+                            <img class="background" src="ui/previews/controls.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="js-preview preview achievements-preview">
+                            <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Circuit -->
+                        <div class="js-preview preview circuit-preview">
+                            <img class="background" src="ui/previews/circuit.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Whispers -->
+                        <div class="js-preview preview whispers-preview">
+                            <img class="background" src="ui/previews/whispers.webp" loading="lazy" draggable="false">
+                            <div class="js-preview-message message title"> <span class="js-text text" contenteditable="" data-i18n="whispers.preview">Your message here</span><div class="js-flag flag"></div> </div>
+                        </div>
+
+                        <!-- Behind the scene -->
+                        <div class="js-preview preview behindTheScene-preview">
+                            <img class="background" src="ui/previews/behindTheScene.webp" loading="lazy" draggable="false">
+                        </div>
+
+                    </div>
+
+                    <div class="contents js-contents">
+                        <!-- Intro -->
+                        <div class="js-content content home-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="home.title">Bruno's Home</div>
+                                <p class="text" data-i18n="home.welcome">Welcome!</p>
+                                <p class="text" data-i18n-html="home.introHTML">My name is <strong>Bruno Simon</strong>, and I'm a <strong>creative developer</strong> (mostly for the web).</p>
+                                <p class="text" data-i18n="home.portfolio">This is my portfolio. Please drive around to learn more about me and discover the many secrets of this world.</p>
+                                <p class="text" data-i18n="home.dontBreak">And don't break anything!</p>
+                            </div>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="js-content content options-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="options.title">Options</div>
+                                <table class="options">
+                                    <tbody>
+                                        <tr>
+                                            <td data-i18n="options.language">
+                                                Language
+                                            </td>
+                                            <td>
+                                                <button class="js-language button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.language.tooltip">Switches the interface language</div>
+                                                    <span>English</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.audio">
+                                                Audio 
+                                            </td>
+                                            <td>
+                                                <button class="js-audio-toggle audio-toggle button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.audio.tooltip">Toggles sound</div>
+                                                    <img class="icon icon-audio audio-on" src="ui/audio/audioOn.svg" loading="lazy">
+                                                    <img class="icon icon-audio audio-off" src="ui/audio/audioOff.svg" loading="lazy">
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.quality">
+                                                Quality 
+                                            </td>
+                                            <td>
+                                                <button class="js-quality-toggle quality-toggle button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.quality.tooltip">Toggles some effects</div>
+                                                    <span>Low</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.agentSkin">
+                                                Agent skin
+                                            </td>
+                                            <td>
+                                                <button class="js-agent-skin button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.agentSkin.tooltip">Switches ARIA between her classic and Hunyuan forms</div>
+                                                    <span>Classic</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.stuck">
+                                                I'm stuck!
+                                            </td>
+                                            <td>
+                                                <button class="js-respawn button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.stuck.tooltip">Teleports you to the closest respawn</div>
+                                                    <span data-i18n="options.respawn">Respawn</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.reset">
+                                                Reset
+                                            </td>
+                                            <td>
+                                                <button class="js-reset button is-small has-tooltip">
+                                                    <div class="tooltip" data-i18n="options.reset.tooltip">Resets every object</div>
+                                                    <span data-i18n="options.reset">Reset</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.renderer">
+                                                Renderer
+                                            </td>
+                                            <td>
+                                                <button class="js-renderer button is-small is-disabled is-success has-tooltip">
+                                                    <div class="js-tooltip tooltip" data-i18n="options.renderer.tooltip">Best for performance</div>
+                                                    <span>WebGPU</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td data-i18n="options.server">
+                                                Server
+                                            </td>
+                                            <td>
+                                                <button class="js-server button is-small is-disabled has-tooltip">
+                                                    <div class="js-tooltip tooltip"></div>
+                                                    <span data-i18n="options.server.pending">Pending</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                Account
+                                            </td>
+                                            <td>
+                                                <button class="js-account-logout button is-small has-tooltip">
+                                                    <div class="js-tooltip tooltip">Signs you out on this device. Your progress stays on the server.</div>
+                                                    <span class="js-account-name">Sign out</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="js-content content controls-content">
+                            <div class="content-inner">
+                                <div class="js-tabs tabs">
+                                    <div class="js-tabs-navigation tabs-navigation">
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="mouse-keyboard">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-mouse-keyboard"></span>
+                                            </span>
+                                            <span class="label" data-i18n="controls.mouseKeyboard">Mouse Keyboard</span>
+                                        </button>
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="touch">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-touch"></span>
+                                            </span>
+                                            <span class="label" data-i18n="controls.touch">Mobile Tablet</span>
+                                        </button>
+                                        <button class="js-tabs-navigation-item tab" data-tabs-name="gamepad">
+                                            <div class="active-background"></div>
+                                            <span class="icon-container">
+                                                <span class="icon icon-gamepad"></span>
+                                            </span>
+                                            <span class="label" data-i18n="controls.gamepad">Gamepad</span>
+                                        </button>
+                                    </div>
+                                    <div class="js-tabs-content text text-small tabs-content">
+
+                                        <!-- Mouse / Keyboard -->
+                                        <div class="js-tabs-content-item tabs-content-item mouse-keyboard" data-tabs-name="mouse-keyboard" data-tabs-default>
+                                            <div class="js-tabs-content-inner list">
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td data-i18n-html="controls.key.wasd"><span class="key">WASD</span> or <span class="key">ARROWS</span></td>
+                                                            <td data-i18n="controls.move">Move around</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">SHIFT</span></td>
+                                                            <td data-i18n="controls.boost">Boost</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Z</span></td>
+                                                            <td data-i18n="controls.turbo">Turbo boost</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td data-i18n-html="controls.key.ctrlLeft"><span class="key">CTRL LEFT</span> or <span class="key">B</span></td>
+                                                            <td data-i18n="controls.brake">Brake</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">SPACE</span></td>
+                                                            <td data-i18n="controls.jump">Jump</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">ENTER</span></td>
+                                                            <td data-i18n="controls.interact">Interact</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">C</span></td>
+                                                            <td data-i18n="controls.exitCar">Exit / enter the car</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">M</span></td>
+                                                            <td data-i18n="controls.map">Map</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">L</span></td>
+                                                            <td data-i18n="controls.mute">Mute</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">T</span></td>
+                                                            <td data-i18n="controls.whisper">Post a whisper</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">R</span></td>
+                                                            <td data-i18n="controls.respawn">Respawn</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">NUM KEYS</span>/<span class="key">NUM PAD</span></td>
+                                                            <td data-i18n="controls.hydraulics">Activate hydraulics</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td data-i18n-html="controls.key.drag"><span class="key">LEFT CLICK (DRAG)</span></td>
+                                                            <td data-i18n="controls.moveCamera">Move camera</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td data-i18n-html="controls.key.mouseMove"><span class="key">MOUSE MOVE</span></td>
+                                                            <td data-i18n-html="controls.look">Look around (click the game first, <span class="key">ESC</span> to release)</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">H</span></td>
+                                                            <td data-i18n="controls.honk">Honk</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Mobile / Tablet -->
+                                        <div class="js-tabs-content-item tabs-content-item touch" data-tabs-name="touch">
+                                            <div class="js-tabs-content-inner list">
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.oneFinger">One finger</span></td>
+                                                            <td data-i18n="controls.touchMoveCar">Move the car</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.twoFingers">Two fingers</span></td>
+                                                            <td data-i18n="controls.touchCamera">Move camera / zoom</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.tap">Tap (on the car)</span></td>
+                                                            <td data-i18n="controls.jump">Jump</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- Gamepad -->
+                                        <div class="js-tabs-content-item tabs-content-item gamepad" data-tabs-name="gamepad">
+                                            <div class="js-tabs-content-inner list">
+                                            
+                                                <table>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">B</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon circle"></span>
+                                                            </td>
+                                                            <td data-i18n="controls.boost">Boost</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">Y</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon triangle"></span>
+                                                            </td>
+                                                            <td data-i18n="controls.jump">Jump</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">X</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon square"></span>
+                                                            </td>
+                                                            <td data-i18n="controls.brake">Brake</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">A</span>
+                                                                <span class="is-gamepad-button is-playstation is-icon cross"></span>
+                                                            </td>
+                                                            <td data-i18n="controls.interactExit">Interact / Exit</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">LT</span>
+                                                                <span class="is-gamepad-button is-playstation key">L2</span>
+                                                            </td>
+                                                            <td data-i18n="controls.accelerate">Accelerate</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">RT</span>
+                                                                <span class="is-gamepad-button is-playstation key">R2</span>
+                                                            </td>
+                                                            <td data-i18n="controls.backward">Backward accelerate</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>
+                                                                <span class="is-gamepad-button is-xbox key">LB / RB</span>
+                                                                <span class="is-gamepad-button is-playstation key">L1 / R1</span>
+                                                            </td>
+                                                            <td data-i18n="controls.hydraulicsShort">Hydraulics</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.joyLeft">Joystick Left</span></td>
+                                                            <td data-i18n="controls.turnWheels">Turn wheels</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.joyLeftPress">Joystick Left (press)</span></td>
+                                                            <td data-i18n="controls.honk">Honk</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.joyRight">Joystick Right</span></td>
+                                                            <td data-i18n="controls.moveCamera">Move camera</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key" data-i18n="controls.key.joyRightPress">Joystick Right (press)</span></td>
+                                                            <td data-i18n="controls.zoom">Zoom in/out</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Select</span></td>
+                                                            <td data-i18n="controls.reset">Reset</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">Start</span></td>
+                                                            <td data-i18n="controls.pause">Pause</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Achievements -->
+                        <div class="js-content content achievements-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="achievements.title">Achievements</div>
+                                <div class="js-global-progress global-progress">
+                                    <span class="ratio"><span class="js-current current"></span> / <span class="js-total total"></span></span>
+                                    <span class="js-time time">2h 30min 15s</span>
+                                </div>
+                                <div class="rewards-container">
+                                    <div class="title" data-i18n="achievements.rewards">Rewards</div>
+                                    <div class="rewards">
+                                        <button class="js-reward reward has-tooltip" data-name="red" data-default>
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/red.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="orange">
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/orange.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="white">
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/white.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="black">
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/black.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="flames">
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/flames.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                        <button class="js-reward reward has-tooltip is-locked" data-name="abyssal">
+                                            <div class="js-tooltip tooltip"><span data-i18n="achievements.unlockAt">Unlock at</span> <strong></strong></div>
+                                            <img class="picture" src="ui/achievements/rewards/abyssal.webp" loading="lazy">
+                                            <div class="lock">
+                                                <img class="lock-icon" src="ui/lock.svg" loading="lazy">
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="js-items items"></div>
+
+                                <div class="horizontal-group">
+                                
+                                    <button class="js-button-reset button button-reset">
+                                        <span data-i18n="achievements.reset">Reset achievements</span>
+                                    </button>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Circuit -->
+                        <div class="js-content content circuit-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="circuit.title">Circuit</div>
+                                
+                                <p class="offline-element text text-danger">
+                                    <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> <span data-i18n="circuit.offline">Server currently offline. Scores can't be saved.</span>
+                                </p>
+
+                                <div class="js-leaderboard-container leaderboard-container has-no-score">
+                                    <div class="no-score" data-i18n="circuit.noScore">No score yet today</div>
+                                    <table class="js-leaderboard leaderboard online-element">
+                                        <tbody>
+                                        </tbody>
+                                    
+                                    </table>
+
+                                    <p class="online-element reset">
+                                        <span class="js-reset-time reset-time"></span>
+                                    </p>
+
+                                </div>
+
+                                <div class="js-racing-buttons racing-buttons horizontal-group">
+                                
+                                    <button class="js-button-restart button">
+                                        <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
+                                        </svg>
+                                        <span data-i18n="circuit.restart">Restart</span>
+                                    </button>
+                                
+                                    <button class="js-button-end button">
+                                        <svg class="icon icon-flag" class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="#ffffff"/>
+                                        </svg>
+                                        <span data-i18n="circuit.end">End</span>
+                                    </button>
+                                
+                                    <button class="js-button-controls button">
+                                        <svg class="icon icon-controller" width="34" height="22" viewBox="0 0 34 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M24.9901 0C27.2187 0 29.1912 1.98468 30.0877 3.96582C30.9844 5.94795 33.3919 15.0915 33.9373 17.4551C34.4824 19.8185 30.7556 22.1815 26.5741 22.1816C24.3923 19.6363 22.2847 16.7432 19.8465 15H14.2235C11.7707 16.7432 9.6507 19.6363 7.4559 22.1816C3.24927 22.1816 -0.494655 19.8185 0.053558 17.4551C0.602246 15.0917 3.02451 5.94816 3.9266 3.96582C4.82847 1.98469 6.81257 0.000114396 9.05453 0H24.9901ZM8.85532 2.01074C8.38039 2.06286 7.8363 2.30078 7.27133 2.77344C6.62835 3.31144 6.08313 4.05636 5.74692 4.79492C5.3762 5.61 4.5895 8.20768 3.78403 11.1035C3.19639 13.2162 2.63705 15.345 2.28207 16.7588L2.0018 17.9072C1.9553 18.1081 1.96994 18.5603 2.69711 19.124C3.29365 19.5864 5.2646 20.0018 6.56332 20.1357C6.88401 19.7496 7.20912 19.3522 7.54086 18.9434C8.08227 18.2761 8.64694 17.5798 9.22153 16.9062C10.36 15.5716 11.6783 14.3885 13.1112 13.3701L13.6307 13H20.534L21.0555 13.373C22.4808 14.3921 23.7002 15.5757 24.8319 16.9102C25.4031 17.5837 25.9636 18.2811 26.5018 18.9482C26.83 19.3551 27.1523 19.7504 27.4696 20.1348C28.7512 20 30.7095 19.5872 31.2987 19.1279C32.0175 18.5673 32.0359 18.1133 31.9881 17.9053L31.7098 16.7559C31.3569 15.3419 30.8007 13.2132 30.2166 11.1006C29.4159 8.20421 28.6341 5.60492 28.2655 4.79004C27.9309 4.05089 27.3888 3.30754 26.7508 2.77051C26.1096 2.23085 25.4989 2 24.9901 2H9.05453L8.85532 2.01074ZM12.0096 7H14.0096V9H12.0096V11H10.0096V9H8.00961V7H10.0096V5H12.0096V7ZM24.0096 11H22.0096V9H24.0096V11ZM22.0096 9H20.0096V7H22.0096V9ZM26.0096 9H24.0096V7H26.0096V9ZM24.0096 7H22.0096V5H24.0096V7Z" fill="#ffffff"/>
+                                        </svg>
+                                        <span data-i18n="circuit.controls">Controls</span>
+                                    </button>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Whispers -->
+                        <div class="js-content content whispers-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="whispers.title">Leave a whisper</div>
+                                <p class="text" data-i18n="whispers.description">Whispers are messages left by visitors.</p>
+                                <p class="text text-small text-faded" data-i18n-html="whispers.rules">
+                                    - Everyone can see them<br />
+                                    - New whispers remove old ones (max 30)<br />
+                                    - One whisper per user<br />
+                                    - Choose a flag<br />
+                                    - No slur!<br />
+                                    - Max 30 characters
+                                </p>
+                                <p class="offline-element text text-danger">
+                                    <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> <span data-i18n="whispers.offline">Server currently offline</span>
+                                </p>
+                                <form class="js-input-group input-group is-message" action="#">
+                                    <div class="js-input-flag input-flag">
+                                        <div class="js-flag-button flag-button">
+                                            <img class="js-flag flag" src="ui/flags/fr.webp" loading="lazy">
+                                            <svg class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="white"/>
+                                            </svg>
+                                        </div>
+
+                                        <div class="js-flag-select flag-select">
+                                            <div class="js-flag-close close-mini">
+                                                <img src="ui/close-mini.svg" loading="lazy">
+                                            </div>
+                                            <div class="js-flag-remove remove">
+                                                <img src="ui/remove.svg" loading="lazy">
+                                            </div>
+                                            <input type="text" class="js-flag-search search" placeholder="Search…" data-i18n-placeholder="whispers.search">
+                                            <div class="js-no-result no-result" data-i18n="whispers.noResult">
+                                                No result
+                                            </div>
+                                            <div class="choices">
+                                                <div class="js-scroller scroller">
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input class="js-input js-main-focus input-text" type="text" placeholder="Your message" maxlength="30" name="message" data-i18n-placeholder="whispers.placeholder"/>
+                                    <button class="submit has-icon">
+                                        <svg width="39" height="38" viewBox="0 0 39 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M10.984 26.0434C11.087 26.0016 11.1916 25.9584 11.2975 25.914C12.9298 25.2289 14.998 24.1857 16.3708 22.8128C16.8477 22.3359 17.1994 21.573 17.4799 20.7863C17.7749 19.9587 18.0444 18.9447 18.2905 17.831C18.7834 15.6008 19.2022 12.8805 19.541 10.26C19.5427 10.2476 19.5443 10.2352 19.5459 10.2228C19.8659 12.7209 20.2775 15.3149 20.7957 17.4944C21.063 18.6186 21.3637 19.6547 21.7037 20.5201C22.0343 21.3616 22.4398 22.1422 22.963 22.6655C24.5715 24.2739 26.4382 25.3527 27.8827 26.0268C27.9024 26.036 27.922 26.0452 27.9416 26.0542C27.8074 26.1139 27.6701 26.1761 27.5304 26.2406C26.0017 26.9468 24.0681 27.9906 22.8116 29.2618C21.4879 30.6008 20.4455 32.6674 19.7513 34.3012C19.698 34.4266 19.6465 34.5502 19.5967 34.6716C19.5466 34.5489 19.4948 34.424 19.4411 34.2972C18.7484 32.6615 17.7049 30.5918 16.3708 29.2577C15.0363 27.9233 12.966 26.8799 11.3298 26.1873C11.2129 26.1378 11.0975 26.0899 10.984 26.0434Z" stroke="#FFCECA" stroke-width="2"/>
+                                            <path d="M30 17L30 9M26 13L34 13" stroke="#FFCECA" stroke-width="2" stroke-linecap="round"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Behind the scene -->
+                        <div class="js-content content behindTheScene-content">
+                            <div class="content-inner">
+                                <div class="title" data-i18n="bts.title">Behind the scene</div>
+                                <p class="text" data-i18n-html="bts.intro">
+                                    Thank you for visiting my portfolio!
+                                    <br />If you are curious about the stack and how I built this project, here’s everything you need to know.
+                                </p>
+                                
+                                <h2 class="title">Three.js</h2>
+                                <p class="text" data-i18n-html="bts.threejs.text">
+                                    <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> is the library I’m using to render this 3D world.
+                                    <br />It was created by <strong>mr.doob</strong> (<a href="https://x.com/mrdoob" target="_blank" rel="noreferrer">X</a>, <a href="http://github.com/mrdoob" target="_blank" rel="noreferrer">GitHub</a>), followed by hundreds of awesome developers, one of which being Sunag (<a href="https://x.com/sea3dformat" target="_blank" rel="noreferrer">X</a>, <a href="https://github.com/sunag" target="_blank" rel="noreferrer">GitHub</a>) who added <a href="https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language" target="_blank" rel="noreferrer">TSL</a>, enabling the use of both WebGL and WebGPU, making this portfolio possible.
+                                </p>
+                                
+                                <h2 class="title" data-i18n="bts.journey.title">Three.js Journey</h2>
+                                <p class="text" data-i18n-html="bts.journey.text">
+                                    If you want to learn Three.js, I got you covered with this <a href="https://threejs-journey.com" target="_blank" rel="noreferrer">huge course</a>.
+                                    <br />It contains everything you need to start building awesome stuff with Three.js (and much more).
+                                </p>
+                                
+                                <h2 class="title" data-i18n="bts.devlogs.title">Devlogs</h2>
+                                <p class="text" data-i18n-html="bts.devlogs.text">
+                                    I’ve been making devlogs since the very start of this portfolio and you can find them all on my <a href="https://www.youtube.com/playlist?list=PL5nApUt6Z8sTZxEsEMd8x89OCKCAAfNL0" target="_blank" rel="noreferrer">Youtube channel</a>.
+                                </p>
+                                
+                                <h2 class="title" data-i18n="bts.source.title">Source code</h2>
+                                <p class="text" data-i18n-html="bts.source.text">
+                                    The code is available on <a href="https://github.com/brunosimon/folio-2025" target="_blank" rel="noreferrer">GitHub</a> under <a href="https://choosealicense.com/licenses/mit/" target="_blank" rel="noreferrer">MIT license</a>. Even the Blender files are there, so have fun!
+                                    <br />For security reasons, I’m not sharing the server code, but the portfolio works without it.
+                                </p>
+                                
+                                <h2 class="title" data-i18n="bts.musics.title">Musics</h2>
+                                <p class="text" data-i18n-html="bts.musics.text">
+                                    The music you hear was made especially for this portfolio by the awesome Kounine (<a href="https://linktr.ee/Kounine" target="_blank" rel="noreferrer">Linktree</a>).
+                                    <br />They are now under <a href="https://choosealicense.com/licenses/cc0-1.0/" target="_blank" rel="noreferrer">CC0 license</a>, meaning you can do whatever you want with them!
+                                    <br />Download them <a href="https://github.com/brunosimon/folio-2025/tree/main/static/sounds/musics" target="_blank" rel="noreferrer">here</a>.
+                                </p>
+
+                                <h2 class="title" data-i18n="bts.links.title">Some more links</h2>
+                                <ul class="text">
+                                    <li data-i18n-html="bts.links.physics">Physics library ⇒ <a href="https://rapier.rs" target="_blank" rel="noreferrer">Rapier</a></li>
+                                    <li data-i18n-html="bts.links.audio">Audio library ⇒ <a href="https://howlerjs.com" target="_blank" rel="noreferrer">Howler.js</a></li>
+                                    <li data-i18n-html="bts.links.fonts">Fonts ⇒ <a href="https://fonts.google.com/specimen/Amatic+SC" target="_blank" rel="noreferrer">Amatic SC</a> & <a href="https://fonts.google.com/specimen/Nunito?query=Nunito" target="_blank" rel="noreferrer">Nunito</a></li>
+                                </ul>
+
+                                <p class="text text-faded text-align-right">
+                                    — Bruno
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Modals -->
+        <div class="js-modals modals">
+
+            <!-- Circuit end -->
+            <div class="js-modal modal circuit-end" data-name="circuit-end">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="your-time">
+                            <span data-i18n="circuit.yourTime">Your time</span>
+                            <br /><span class="js-time value">00:00:000</span>
+                        </div>
+
+                        <p class="offline-element text text-danger">
+                            <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> <span data-i18n="circuit.offline">Server currently offline. Scores can't be saved.</span>
+                        </p>
+
+                        <p class="not-top-10 text" data-i18n="circuit.notTop10">
+                            Sorry, you didn't make it to the top 10.
+                        </p>
+
+                        <div class="horizontal-group">
+                        
+                            <form class="js-input-group input-group is-name-tag online-element" action="#">
+                                <div class="js-input-flag input-flag">
+                                    <div class="js-flag-button flag-button">
+                                        <img class="js-flag flag" src="ui/flags/fr.webp" loading="lazy">
+                                        <svg class="none" width="23" height="20" viewBox="0 0 23 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.551758 1.7258C6.55166 -2.27398 11.0001 3.40978 19 1.40953L23 13.4096C15.5952 15.2611 11.6175 10.2589 6.30859 12.6762L8.44824 19.0941L6.55176 19.7269L0.551758 1.7258ZM5.26562 2.00328C4.68209 2.01685 4.07959 2.11674 3.42871 2.37242L6.16309 10.5746C7.17704 10.2014 8.1765 10.0274 9.17188 10.0043C10.8337 9.96566 12.395 10.3531 13.7764 10.7299C15.9783 11.3304 17.9741 11.9562 20.3564 11.806L17.6533 3.69664C13.9491 4.17921 11.0237 3.21654 8.72363 2.58922C7.3553 2.21603 6.29108 1.97952 5.26562 2.00328Z" fill="white"/>
+                                        </svg>
+                                    </div>
+
+                                    <div class="js-flag-select flag-select">
+                                        <div class="js-flag-close close-mini">
+                                            <img src="ui/close-mini.svg" loading="lazy">
+                                        </div>
+                                        <div class="js-flag-remove remove">
+                                            <img src="ui/remove.svg" loading="lazy">
+                                        </div>
+                                        <input type="text" class="js-flag-search search" placeholder="Search…" data-i18n-placeholder="whispers.search">
+                                        <div class="js-no-result no-result" data-i18n="whispers.noResult">
+                                            No result
+                                        </div>
+                                        <div class="choices">
+                                            <div class="js-scroller scroller">
+                                                
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input class="js-input js-main-focus input-text" type="text" placeholder="---" maxlength="3" />
+                                <button class="submit has-text">
+                                    <span data-i18n="circuit.submit">Submit</span>
+                                </button>
+                            </form>
+
+                            <div class="or" data-i18n="circuit.or">
+                                or
+                            </div>
+
+                            <button class="js-button-restart button">
+                                <svg class="icon icon-restart" width="20" height="24" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17 5L10 10V6C5.58172 6 2 9.58172 2 14C2 18.4183 5.58172 22 10 22C14.4183 22 18 18.4183 18 14H20C20 19.5228 15.5228 24 10 24C4.47715 24 0 19.5228 0 14C0 8.47715 4.47715 4 10 4V0L17 5Z" fill="#ffffff"/>
+                                </svg>
+                                <span data-i18n="circuit.restart">Restart</span>
+                            </button>
+
+                        </div>
+                    
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discord -->
+            <div class="js-modal modal discord" data-name="discord">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="title"><img src="ui/discord.svg" loading="lazy"> Discord</div>
+
+                        <div class="items">
+                            <div class="item">
+                                <div class="title-container">
+                                    <div class="line left"></div>
+                                    <div class="title" data-i18n="discord.public">Public server</div>
+                                    <div class="line right"></div>
+                                </div>
+                                <p data-i18n-html="discord.public.text">Come hang out with the community<span class="optional">, show us your projects and ask us anything</span>.</p>
+                                <div class="button-container">
+                                    <a href="https://discord.com/channels/769928116701233152/1445064878384480288" target="_blank" rel="noreferrer" class="button">
+                                        <span data-i18n="discord.join">Join server</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="item">
+                                <div class="title-container">
+                                    <div class="line left"></div>
+                                    <div class="title" data-i18n="discord.private">Private messages</div>
+                                    <div class="line right"></div>
+                                </div>
+                                <p data-i18n-html="discord.private.text">Contact me directly.<span class="optional"><br />I have to warn you, I try to answer everyone, but it might take a while.</span></p>
+                                <div class="button-container">
+                                    <a href="https://discord.com/users/202907325722263553" target="_blank" rel="noreferrer" class="button">
+                                        <span data-i18n="discord.start">Start chating</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <div class="js-modal modal map" data-name="map">
+
+                <button class="js-close close">
+                    <div class="button-inner">
+                        <div class="icon-container">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="js-map-container map-container">
+                    <img class="js-texture texture" loading="lazy">
+                    <div class="js-player player"></div>
+                </div>
+            </div>
+
+            <!-- In-game phone / 游戏手机：Tab 开关，聚合常用面板 -->
+            <div class="js-modal modal phone" data-name="phone">
+
+                <button class="js-close close">
+                    <div class="button-inner">
+                        <div class="icon-container">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </div>
+                    </div>
+                </button>
+
+                <div class="phone-shell js-main-focus" tabindex="-1">
+                    <div class="phone-notch"></div>
+
+                    <div class="phone-status">
+                        <span data-i18n="phone.carrier">GHX Mobile</span>
+                        <span class="phone-status-right">
+                            <span class="phone-net" data-i18n-title="phone.online.title">
+                                <span class="phone-net-dot"></span>
+                                <b class="js-phone-online">–</b>
+                            </span>
+                            <span class="js-phone-time phone-time">--:--</span>
+                        </span>
+                    </div>
+
+                    <div class="phone-screen">
+                        <div class="phone-head">
+                            <span class="phone-title" data-i18n="phone.title">Phone</span>
+                            <span class="phone-hint" data-i18n="phone.hint">Press Tab to close</span>
+                        </div>
+
+                        <div class="phone-apps" data-i18n-aria="phone.apps">
+                            <!-- 出行与车辆 -->
+                            <div class="phone-group">
+                                <span class="phone-group-title" data-i18n="phone.group.travel">Driving</span>
+
+                                <div class="phone-grid">
+                                    <button class="phone-app" data-phone-app="map">
+                                        <span class="phone-app-icon"><img src="ui/map.svg" loading="lazy"></span>
+                                        <span class="phone-app-name" data-i18n="phone.app.map">Map</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="factory">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l1.5-4.5A2 2 0 0 1 7.4 7h9.2a2 2 0 0 1 1.9 1.5L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.factory">Car Factory</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="tune">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4a4.5 4.5 0 0 0-4.2 6.1L4 17v3h3l6.9-6.8A4.5 4.5 0 1 0 15 4z"/><circle cx="16" cy="7" r="1"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.tune">Tune</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="collect">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><path d="M10.4 11.4L19 20M16 17l2-2M13 14l1.6-1.6"/></svg>
+                                            <span class="phone-app-badge" data-phone-badge="collect" hidden></span>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.collect">Garage</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="showroom">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8 20h8M12 17v3M8.5 13l2.2-3 1.6 2 1.3-1.5 1.9 2.5"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.showroom">Showroom</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 账户与资产 -->
+                            <div class="phone-group">
+                                <span class="phone-group-title" data-i18n="phone.group.account">Account</span>
+
+                                <div class="phone-grid">
+                                    <button class="phone-app" data-phone-app="points">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/></svg>
+                                            <span class="phone-app-badge" data-phone-badge="points" hidden></span>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.points">Points</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="rankings">
+                                        <span class="phone-app-icon">
+                                            <img src="ui/medal.svg" loading="lazy">
+                                            <span class="phone-app-badge" data-phone-badge="rankings" hidden></span>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.rankings">Rankings</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="ledger">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.ledger">Ledger</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="transfer">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.transfer">Transfer</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 更多 -->
+                            <div class="phone-group">
+                                <span class="phone-group-title" data-i18n="phone.group.more">More</span>
+
+                                <div class="phone-grid">
+                                    <button class="phone-app" data-phone-app="achievements">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v3a4 4 0 0 1-8 0z"/><path d="M8 5H5v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3M12 11v5M9 20h6M10 16h4"/></svg>
+                                            <span class="phone-app-badge" data-phone-badge="achievements" hidden></span>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.achievements">Achievements</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="controls">
+                                        <span class="phone-app-icon"><img src="ui/controls/gamepad.svg" loading="lazy"></span>
+                                        <span class="phone-app-name" data-i18n="phone.app.controls">Controls</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="account">
+                                        <span class="phone-app-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.4"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>
+                                        </span>
+                                        <span class="phone-app-name" data-i18n="phone.app.account">Account</span>
+                                    </button>
+
+                                    <button class="phone-app" data-phone-app="settings">
+                                        <span class="phone-app-icon"><img src="ui/gear.svg" loading="lazy"></span>
+                                        <span class="phone-app-name" data-i18n="phone.app.settings">Settings</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="phone-home"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 账户安全：改名 / 改密码（都要验证当前密码） -->
+            <div class="js-modal modal account-security" data-name="account">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close">
+                            <div class="button-inner">
+                                <div class="icon-container">
+                                    <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                                    <span class="icon is-xbox">A</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <div class="security-head">
+                            <div class="security-kicker" data-i18n="security.kicker">Account</div>
+                            <h2 class="security-title" data-i18n="security.title">Account & security</h2>
+                            <p class="security-subtitle" data-i18n="security.subtitle">Both changes require your current password.</p>
+                        </div>
+
+                        <div class="security-grid">
+                            <form class="js-security-nickname security-card">
+                                <h3 class="security-card-title" data-i18n="security.nickname.title">Display name</h3>
+
+                                <div class="security-field">
+                                    <label for="security-nickname" data-i18n="security.nickname.new">New display name</label>
+                                    <input id="security-nickname" class="js-security-nickname-input" type="text" maxlength="16" autocomplete="nickname" spellcheck="false">
+                                </div>
+
+                                <div class="security-field">
+                                    <label for="security-nickname-password" data-i18n="security.currentPassword">Current password</label>
+                                    <input id="security-nickname-password" class="js-security-nickname-password" type="password" maxlength="128" autocomplete="current-password">
+                                </div>
+
+                                <button type="submit" class="button security-submit js-security-nickname-submit" data-i18n="security.saveName">Save name</button>
+                                <div class="js-security-nickname-status security-status" role="status" aria-live="polite"></div>
+                            </form>
+
+                            <form class="js-security-password security-card">
+                                <h3 class="security-card-title" data-i18n="security.password.title">Password</h3>
+
+                                <div class="security-field">
+                                    <label for="security-current-password" data-i18n="security.currentPassword">Current password</label>
+                                    <input id="security-current-password" class="js-security-current-password" type="password" maxlength="128" autocomplete="current-password">
+                                </div>
+
+                                <div class="security-field">
+                                    <label for="security-new-password" data-i18n="security.password.new">New password</label>
+                                    <input id="security-new-password" class="js-security-new-password" type="password" maxlength="128" autocomplete="new-password">
+                                </div>
+
+                                <div class="security-field">
+                                    <label for="security-confirm-password" data-i18n="security.password.confirm">Repeat new password</label>
+                                    <input id="security-confirm-password" class="js-security-confirm-password" type="password" maxlength="128" autocomplete="new-password">
+                                </div>
+
+                                <button type="submit" class="button security-submit js-security-password-submit" data-i18n="security.savePassword">Update password</button>
+                                <div class="js-security-password-status security-status" role="status" aria-live="polite"></div>
+                                <p class="security-note" data-i18n="security.passwordNote">All devices stay signed in after the change.</p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Command Base / 指挥基地 → 整屏内嵌 DeepTutor（combo 模式） -->
+            <div class="js-modal modal commandbase" data-name="commandbase">
+                <div class="container">
+                    <div class="content">
+                        <div class="commandbase-bar">
+                            <div class="commandbase-bar-text">
+                                <span class="title">指挥基地 · DeepTutor</span>
+                                <span class="hint">已锁定 <b>Combo</b> 模式 → 一句话自动「对话·提问·测验·可视化」；需先启动 DeepTutor（localhost:3783）</span>
+                            </div>
+                            <button class="js-close close">
+                                <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                                <span class="icon is-xbox">A</span>
+                            </button>
+                        </div>
+
+                        <iframe class="js-commandbase-frame commandbase-frame js-main-focus" src="about:blank" title="DeepTutor" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Car Factory / 造车厂服务：设计台、改装工位、交付台、展厅 -->
+            <div class="js-modal modal factory" data-name="factory">
+                <div class="container">
+                    <div class="content">
+                        <button class="js-close close">
+                            <img class="icon is-default" src="ui/close.svg" loading="lazy">
+                            <span class="icon is-xbox">A</span>
+                        </button>
+
+                        <div class="js-factory-root js-main-focus factory-root" tabindex="-1"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Notifications -->
+        <div class="js-notifications notifications">
+            <div class="js-items items"></div>
+        </div>
+
+    </div>
+
+    <script type="module" src="./index.js"></script>
+</body>
+</html>
