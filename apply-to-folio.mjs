@@ -143,16 +143,16 @@ patches.push({
             find: 'function secretMatches(provided, expected)',
             replace: [
                 '// —— 人机验证（Human Verify）——',
-                '// 登录 / 注册前先过一道人机验证（点选文字 / 滑动拼图 / 工作量证明），通过后拿',
+                '// 登录 / 注册前先过一道人机验证（点选文字 / 滑动拼图 / 工作量证明 / 图形找同 / 轨迹描线 / 旋转摆正 / 字符输入），通过后拿',
                 '// 一次性通行证 verifyToken，提交登录 / 注册时带上，服务端核销后才继续。',
                 '//   HUMAN_VERIFY=off                     关闭校验（本地调试 / 自动化测试用）',
-                '//   HUMAN_VERIFY_TYPES=click,slider,pow  出题类型（默认 click,slider；pow 是无感工作量证明）',
+                '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate,input  出题类型（默认 click,slider；pow 是无感工作量证明）',
                 '//   HUMAN_VERIFY_TEST_MODE=1             测试模式：答案随题目下发（仅限自动化测试，线上切勿开启）',
                 "const HUMAN_VERIFY_REQUIRED = process.env.HUMAN_VERIFY !== 'off'",
                 "const HUMAN_VERIFY_TYPES = String(process.env.HUMAN_VERIFY_TYPES || 'click,slider')",
                 "    .split(',')",
                 '    .map((type) => type.trim().toLowerCase())',
-                "    .filter((type) => [ 'click', 'slider', 'pow' ].includes(type))",
+                "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate', 'input' ].includes(type))",
                 'const humanVerify = createHumanVerify({',
                 "    types: HUMAN_VERIFY_TYPES.length ? HUMAN_VERIFY_TYPES : [ 'click', 'slider' ],",
                 "    debugAnswers: process.env.HUMAN_VERIFY_TEST_MODE === '1'",
@@ -178,7 +178,7 @@ patches.push({
                 '    const result = humanVerify.issueChallenge({ action, ip: clientIp(request) })',
                 '',
                 '    if(!result.ok)',
-                "        return sendJson(response, 429, { error: result.error || 'rate' })",
+                "        return sendJson(response, 429, { error: result.error || 'rate', retryAfter: result.retryAfter })",
                 '',
                 '    sendJson(response, 200, { ok: true, challenge: result.challenge })',
                 '}',
@@ -734,7 +734,7 @@ patches.push({
                 '# 人机验证（Human Verify）：登录 / 注册前先过点选文字或滑动拼图（/api/verify/challenge -> /api/verify/answer）',
                 '# 设成 off 关闭校验（本地调试 / 自动化测试用）；默认开启',
                 '# HUMAN_VERIFY=off',
-                '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感，适合当减速带）',
+                '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线 / rotate 旋转摆正 / input 字符输入',
                 '# HUMAN_VERIFY_TYPES=click,slider',
                 '# 测试模式：答案随题目下发，仅限自动化测试，线上切勿开启',
                 '# HUMAN_VERIFY_TEST_MODE=1'
@@ -769,6 +769,80 @@ for(const testFile of [ 'tests/points-api.test.mjs', 'tests/car-factory-api.test
         ]
     })
 }
+
+// ── 8. 升级已有补丁：旧版只认 click / slider / pow 或五种 / 六种，升级后支持 input（七种）；发题 429 带 retryAfter ──
+
+patches.push({
+    file: 'account-login/server/account-server.js',
+    steps: [
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 支持 shape / trace',
+            marker: "[ 'click', 'slider', 'pow', 'shape', 'trace'",
+            find: "    .filter((type) => [ 'click', 'slider', 'pow' ].includes(type))",
+            replace: "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace' ].includes(type))"
+        },
+        {
+            name: '升级：发题 429 带上 retryAfter（锁禁时客户端知道等多久）',
+            marker: "{ error: result.error || 'rate', retryAfter: result.retryAfter }",
+            find: "        return sendJson(response, 429, { error: result.error || 'rate' })",
+            replace: "        return sendJson(response, 429, { error: result.error || 'rate', retryAfter: result.retryAfter })"
+        },
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 配置注释补充新题型',
+            marker: 'HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace',
+            find: '//   HUMAN_VERIFY_TYPES=click,slider,pow  出题类型（默认 click,slider；pow 是无感工作量证明）',
+            replace: '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace  出题类型（默认 click,slider；pow 是无感工作量证明）'
+        },
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 支持 rotate',
+            marker: "[ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate'",
+            find: "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace' ].includes(type))",
+            replace: "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate' ].includes(type))"
+        },
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 配置注释补充 rotate',
+            marker: 'HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate',
+            find: '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace  出题类型（默认 click,slider；pow 是无感工作量证明）',
+            replace: '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate  出题类型（默认 click,slider；pow 是无感工作量证明）'
+        },
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 支持 input',
+            marker: "[ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate', 'input' ].includes(type)",
+            find: "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate' ].includes(type))",
+            replace: "    .filter((type) => [ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate', 'input' ].includes(type))"
+        },
+        {
+            name: '升级：HUMAN_VERIFY_TYPES 配置注释补充 input',
+            marker: 'HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate,input',
+            find: '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate  出题类型（默认 click,slider；pow 是无感工作量证明）',
+            replace: '//   HUMAN_VERIFY_TYPES=click,slider,pow,shape,trace,rotate,input  出题类型（默认 click,slider；pow 是无感工作量证明）'
+        }
+    ]
+})
+
+patches.push({
+    file: '.env.example',
+    steps: [
+        {
+            name: '升级：.env.example 题型说明补充 shape / trace',
+            marker: 'shape 图形找同 / trace 轨迹描线',
+            find: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感，适合当减速带）',
+            replace: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线'
+        },
+        {
+            name: '升级：.env.example 题型说明补充 rotate',
+            marker: 'rotate 旋转摆正',
+            find: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线',
+            replace: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线 / rotate 旋转摆正'
+        },
+        {
+            name: '升级：.env.example 题型说明补充 input',
+            marker: 'input 字符输入',
+            find: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线 / rotate 旋转摆正',
+            replace: '# 出题类型，逗号分隔：click 点选文字 / slider 滑动拼图 / pow 工作量证明（无感）/ shape 图形找同 / trace 轨迹描线 / rotate 旋转摆正 / input 字符输入'
+        }
+    ]
+})
 
 // ———— 执行 ————
 

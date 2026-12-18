@@ -19,7 +19,7 @@ const PACKAGE_DIR = path.resolve(HERE, '..')
 const PORT = Number(process.env.PORT) || 5180
 const HOST = process.env.HOST || '127.0.0.1'
 const DEBUG = process.env.HV_DEMO_DEBUG !== '0'
-const TYPES = [ 'click', 'slider', 'pow' ]
+const TYPES = [ 'click', 'slider', 'pow', 'shape', 'trace', 'rotate', 'input' ]
 
 // 每种题型一个独立实例：demo 页面可以指定要看哪种题型
 const engines = {}
@@ -143,9 +143,23 @@ async function handleChallenge(request, response, url)
     const result = engines[type].issueChallenge({ action, ip: clientIp(request) })
 
     if(!result.ok)
-        return sendJson(response, 429, { ok: false, error: result.error || 'rate' })
+        return sendJson(response, 429, result.retryAfter
+            ? { ok: false, error: result.error || 'rate', retryAfter: result.retryAfter }
+            : { ok: false, error: result.error || 'rate' })
 
     challengeTypes.set(result.challenge.id, type)
+
+    // 没人交卷的题会一直留在表里：超过上限淘汰最旧的，避免长期运行时缓慢增长
+    while(challengeTypes.size > 5000)
+    {
+        const oldest = challengeTypes.keys().next().value
+
+        if(oldest === undefined)
+            break
+
+        challengeTypes.delete(oldest)
+    }
+
     sendJson(response, 200, { ok: true, challenge: result.challenge })
 }
 

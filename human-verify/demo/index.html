@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>人机验证1.0</title>
+<title>人机验证2.0</title>
 <link rel="stylesheet" href="/human-verify.css">
 <style>
     :root
@@ -378,9 +378,9 @@
 <body>
 <main class="page">
     <header class="hero">
-        <h1>人机验证1.0</h1>
+        <h1>人机验证2.0</h1>
         <p>
-            三种题型：<code>click</code> 点选文字 · <code>slider</code> 滑动拼图 · <code>pow</code> 工作量证明。
+            七种题型：<code>click</code> 点选文字 · <code>slider</code> 滑动拼图 · <code>pow</code> 工作量证明 · <code>shape</code> 图形找同 · <code>trace</code> 轨迹描线 · <code>rotate</code> 旋转摆正 · <code>input</code> 字符输入。
             通过后服务端发一张一次性通行证 token，交给业务接口（这里的“模拟业务提交”）核对并核销；通行证绑定动作、IP 和有效期，用一次就作废。
         </p>
     </header>
@@ -398,10 +398,14 @@
                 <label>
                     题型
                     <select id="type">
-                        <option value="random">随机（三种混合）</option>
+                        <option value="random">随机（七种混合）</option>
                         <option value="click">click · 点选文字</option>
                         <option value="slider">slider · 滑动拼图</option>
                         <option value="pow">pow · 工作量证明</option>
+                        <option value="shape">shape · 图形找同</option>
+                        <option value="trace">trace · 轨迹描线</option>
+                        <option value="rotate">rotate · 旋转摆正</option>
+                        <option value="input">input · 字符输入</option>
                     </select>
                 </label>
                 <label>
@@ -444,7 +448,7 @@
     </div>
     <footer class="foot">
         提示：启动服务时传 <code>HV_DEMO_DEBUG=0</code> 可关闭 testAnswer（此时“自动作答”按钮不可用，需手动完成验证）；
-        手动操作时注意服务端有“交卷太快算错”的保护（click 350ms / slider 250ms），这是正常设计。
+        手动操作时注意服务端有“交卷太快算错”的保护（click 350ms / slider 250ms / shape 450ms / trace 400ms / rotate 400ms / input 300ms），这是正常设计。
     </footer>
 </main>
 <script type="module" src="/demo.js"></script>

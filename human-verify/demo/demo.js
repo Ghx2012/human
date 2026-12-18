@@ -138,7 +138,8 @@ ui.autofill.addEventListener('click', async () =>
     }
 
     // 服务端有“交卷太快算错”的保护：等过最短耗时再交卷
-    const minSolve = challenge.type === 'click' ? 420 : (challenge.type === 'slider' ? 320 : 60)
+    const MIN_SOLVE = { click: 420, slider: 320, shape: 520, trace: 480, rotate: 460, input: 340, pow: 60 }
+    const minSolve = MIN_SOLVE[challenge.type] || 60
     const elapsed = performance.now() - verify.challengeAt
     const wait = Math.max(0, minSolve - elapsed) + 30
 
